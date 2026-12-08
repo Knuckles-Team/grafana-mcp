@@ -1,0 +1,20 @@
+# Operator overlay: reach the Grafana upstream over streamable HTTP
+# (CONN-GRAFANA-MCP-R001).
+#
+# Name this file in the setting SCION_UPSTREAMS_FILE. The entry switches
+# the declared stdio upstream to kind "http": the url is the https
+# endpoint of a remote host serving the upstream's MCP surface, the
+# credential holds a secret reference (never a value), and the TLS
+# profile is a name from the operator's catalog. The values below are
+# placeholders from an unresolvable domain; replace them before use.
+#
+# The default deployment stays stdio: the connector starts the local
+# mcp-grafana binary as a pooled child. This overlay is for the day a
+# remote host serves the surface over HTTP.
+
+[[upstream]]
+name = "grafana"
+kind = "http"
+url = "https://grafana.example.invalid/mcp"
+credential = "env://GRAFANA_MCP_API_KEY"
+tls_profile = "default"

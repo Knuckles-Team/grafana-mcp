@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "grafana": {
+      "command": "uv",
+      "args": [
+        "run",
+        "grafana-mcp"
+      ],
+      "env": {
+        "SCION_UPSTREAMS_INHERIT_ENV": "PATH,HOME,LANG,GRAFANA_URL"
+      }
+    }
+  }
+}

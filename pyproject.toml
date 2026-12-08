@@ -1,0 +1,97 @@
+[build-system]
+requires = [ "setuptools>=84.0.0", "wheel",]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "grafana-mcp"
+version = "0.1.0"
+description = "Grafana connector and MCP server; proxies the mcp-grafana upstream and serves the packaged Grafana skills, prompts and ontology"
+readme = "README.md"
+classifiers = [ "Development Status :: 4 - Beta", "License :: OSI Approved :: MIT License", "Environment :: Console", "Operating System :: POSIX :: Linux", "Programming Language :: Python :: 3",]
+requires-python = ">=3.12, <3.15"
+dependencies = [ "pyyaml>=6.0.2,<7", "scion-sdk[mcp]>=0.7.1,<0.8",]
+[[project.authors]]
+name = "Repository Maintainers"
+email = "maintainers@knuckles.team"
+
+[project.license]
+text = "MIT"
+
+[project.optional-dependencies]
+mcp = [ "scion-sdk[mcp]>=0.7.1,<0.8",]
+all = [ "scion-sdk[mcp]>=0.7.1,<0.8",]
+test = [
+  "pytest-xdist>=3.8.0", "pytest", "pytest-asyncio", "pytest-cov",
+  "rdflib>=7.0.0,<8",]
+
+[project.scripts]
+grafana-mcp = "grafana_mcp.mcp_server:mcp_server"
+
+# The diff-scoped architecture gates scan the declared package; the
+# env-sprawl gate allows the one declared configuration module; the
+# stdio purity gate scans the whole package as the served surface:
+# stdout stays the JSON-RPC channel, so every served module routes its
+# diagnostics through stderr.
+[tool.pipelines_hooks]
+packages = ["grafana_mcp"]
+
+[tool.pipelines_hooks.env_sprawl]
+allow_files = ["grafana_mcp/upstreams.py"]
+
+[tool.pipelines_hooks.stdout_writes]
+served_paths = ["grafana_mcp"]
+
+# Shared public documentation contract. The hook authority is declared in
+# .pre-commit-config.yaml; these values identify this repository and keep
+# its README/AGENTS surface deterministic without network access.
+[tool.pipelines_hooks.public_surface]
+repository = "Knuckles-Team/grafana-mcp"
+distribution = "grafana-mcp"
+pages_url = "https://knuckles-team.github.io/grafana-mcp/"
+mcp_server = true
+
+# Fleet contribution: advertise this package's prompts so scion-sdk
+# discovers and federates them without importing the agent code.
+[project.entry-points."scion_sdk.prompt_providers"]
+grafana-mcp = "grafana_mcp.prompts"
+
+# The one declared connector identity: the fleet name.
+[project.entry-points."scion_sdk.connector"]
+grafana-mcp = "grafana_mcp:connector"
+
+[tool.uv.workspace]
+members = ["."]
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+
+[tool.ruff.lint.isort]
+known-first-party = ["grafana_mcp"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+check_untyped_defs = true
+
+[dependency-groups]
+dev = [
+  "pytest-timeout>=2.4.0",
+]
+
+[tool.setuptools.package-data]
+grafana_mcp = [ "mcp_config.json", "prompts/**", "skills/**", "ontology/**", ]
+
+[tool.ruff.lint]
+select = [ "E", "F", "I", "UP", "B",]
+ignore = [ "E402", "E501", "B008",]
+
+[tool.setuptools.packages.find]
+where = [ ".",]
+include = ["grafana_mcp*"]
+
+[tool.vulture]
+ignore_names = ["request", "config"]
