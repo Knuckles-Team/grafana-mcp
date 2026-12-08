@@ -1,0 +1,17 @@
+site_name: grafana-mcp
+site_description: The Grafana connector of the Arbora ecosystem; proxies the first-party mcp-grafana upstream and serves the packaged Grafana skills, prompts and ontology.
+nav:
+  - Home: index.md
+  - Overview: overview.md
+  - Architecture: architecture.md
+  - Installation: installation.md
+  - Deployment: deployment.md
+  - Usage: usage.md
+  - Backing Platform: platform.md
+  - Concepts: concepts.md
+  - Glossary: glossary.md
+  - Spec delivery: spec-delivery.md
+markdown_extensions:
+  - tables
+  - admonition
+  - toc
