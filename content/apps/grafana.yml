@@ -1,0 +1,454 @@
+# The authored Grafana source for the content tier. The functionality set
+# partitions the full served tool surface: every tool in the committed
+# snapshot belongs to at least one functionality, and the generator
+# refuses a render that names a tool the snapshot does not list.
+#
+# The snapshot is taken with the declaration's own arguments (the full
+# catalog, usage reporting off), which is the surface the connector
+# serves. Every functionality renders one skill and one prompt. Each
+# step carries one objective (`do`), a `check` that proves it, and an
+# optional concrete `tool` call with JSON arguments (`args`). `recovery`
+# rows are symptom / cause / fix triples.
+
+app: grafana
+summary: >
+  Grafana instance work through the first-party mcp-grafana upstream -
+  query metrics, logs, traces, profiles and databases, work dashboards
+  and folders, respond to alerts and incidents, provision datasources
+  and plugins, and drive the assistant and notebook surfaces.
+
+# Facts shared by every skill and prompt.
+prerequisites:
+  - "A reachable Grafana instance named by `GRAFANA_URL` (default `localhost:3000`) and the `mcp-grafana` release binary on the connector host's PATH."
+  - "A Grafana service-account token in `GRAFANA_MCP_API_KEY` on the connector process; the token never travels as a tool argument."
+  - "Call the connector's `handshake` tool first: `ready: true` means the binary, the instance and the token all check out. `ready: false` names the fix."
+  - "Write-capable tools (dashboard, alert, incident, annotation, datasource, notebook, plugin and evaluation management, the raw API passthrough) are gated: the operator switch `GRAFANA_MCP_ALLOW_WRITES` plus `confirm: true` on the call."
+  - "The connector never opens its own client to Grafana; every instance action goes through a `grafana_*` tool."
+
+# Where the data lives; the ontology records these as data locations.
+data_locations:
+  - name: dashboards
+    where: "Dashboard JSON, folders, versions, snapshots and panel queries inside the configured instance, reached through the dashboard and folder tools."
+  - name: alerts
+    where: "Alert rules, routing trees, silences and alert groups inside the configured instance, reached through the alerting tools."
+  - name: incidents
+    where: "Incidents, incident activity, on-call shifts, teams and annotations inside the configured instance, reached through the incident and on-call tools."
+  - name: datasources
+    where: "Datasource configurations, provisioning repositories, plugins and RBAC inside the configured instance, reached through the provisioning and admin tools."
+  - name: observability_data
+    where: "Metrics, logs, traces, profiles and database rows behind the instance's datasources, reached through the query tools; the instance stays the only door."
+  - name: notebooks
+    where: "Assistant conversations, notebooks, generations and evaluation artifacts inside the configured instance, reached through the assistant and notebook tools."
+
+# Rows shared by every skill (symptom / cause / fix).
+recovery:
+  - symptom: "`handshake` returns `ready: false`"
+    cause: "The binary is missing, the instance URL is unreachable, or the token is unset or rejected"
+    fix: "Follow the payload hint: install the `mcp-grafana` binary, fix `GRAFANA_URL`, or rotate the service-account token in `GRAFANA_MCP_API_KEY`; then call `handshake` again."
+  - symptom: "`registry_status` shows the `grafana` upstream `unavailable` with `UPSTREAM_SPAWN_FAILED`"
+    cause: "The `mcp-grafana` binary is not on the connector's PATH, or the token reference does not resolve"
+    fix: "Install the release binary on the connector host and set `GRAFANA_MCP_API_KEY` on the connector process, then call `registry_status` again."
+  - symptom: "No `grafana_*` tools are listed"
+    cause: "The `grafana` namespace was deactivated or lazy activation is on"
+    fix: "Call `registry_activate` with the namespace `grafana`, then list tools again."
+  - symptom: "A write-capable call returns `GRAFANA_WRITES_DISABLED`"
+    cause: "The operator write switch is closed (the default)"
+    fix: "Report the refusal to the operator. The operator sets `GRAFANA_MCP_ALLOW_WRITES=1` on the connector process and restarts it; then repeat the call with `confirm: true`. Never retry past the refusal on your own."
+  - symptom: "A write-capable call returns a confirmation refusal"
+    cause: "The call carried no `confirm: true` and the client could not answer an elicitation"
+    fix: "Repeat the exact call with `confirm: true` after the operator approved it."
+  - symptom: "A tool call returns 401 or 403 from the instance"
+    cause: "The service-account token expired, was revoked, or lacks the needed RBAC role"
+    fix: "Rotate the token in `GRAFANA_MCP_API_KEY` or ask the instance admin to widen the service-account role; then call `handshake` again."
+  - symptom: "`registry_status` shows the `grafana` upstream `drifted`"
+    cause: "The upstream catalog changed under the committed snapshot pin"
+    fix: "The operator refreshes the snapshot (`scripts/generate_grafana_content.py --refresh`), re-renders (`--write`) and re-checks (`--check`, `--live`) before landing; the surface keeps serving meanwhile."
+
+# Domain classes of the pack; each names one allowed shared parent.
+classes:
+  - name: Dashboard
+    parent: CreativeWork
+    description: "An authored dashboard: panels, queries and layout as curated visual work."
+  - name: AlertRule
+    parent: Artifact
+    description: "A provisioned alert rule, silence or routing node as an operational artifact."
+  - name: Incident
+    parent: Document
+    description: "An incident record with its activity, annotations and on-call context."
+  - name: Datasource
+    parent: Artifact
+    description: "A datasource configuration connecting the instance to a backend."
+  - name: LogStream
+    parent: Document
+    description: "A log stream behind a logging datasource, queried by label and time range."
+
+# Roles: the operator and the on-call engineer.
+roles:
+  - name: operator
+    title: Grafana Connector Operator
+    goal: "Keep the instance reachable, the token valid, and every write approved."
+    functionalities:
+      - metrics_query
+      - logs_query
+      - traces_and_profiles
+      - databases_query
+      - dashboards_work
+      - alerting_response
+      - incident_response
+      - datasource_provisioning
+      - assistant_and_notebooks
+    reads:
+      - dashboards
+      - alerts
+      - incidents
+      - datasources
+      - observability_data
+      - notebooks
+    writes:
+      - dashboards
+      - alerts
+      - incidents
+      - datasources
+      - notebooks
+    approval_required:
+      - "every write-class and generation-class tool call"
+      - "plugin installation"
+      - "raw API requests"
+    never:
+      - "pass a credential as a tool argument"
+      - "retry past a refusal"
+      - "open a second client to the instance outside the upstream"
+    outputs:
+      - "readiness reports"
+      - "change summaries with the confirming call names"
+  - name: sre_oncall
+    title: On-Call Engineer
+    goal: "Detect, triage and resolve incidents through the instance's own surfaces."
+    functionalities:
+      - metrics_query
+      - logs_query
+      - traces_and_profiles
+      - alerting_response
+      - incident_response
+    reads:
+      - alerts
+      - incidents
+      - observability_data
+    writes:
+      - incidents
+      - alerts
+    approval_required:
+      - "alert rule and routing changes"
+      - "silence creation"
+      - "incident state changes"
+    never:
+      - "acknowledge an incident without reporting it"
+      - "delete an annotation to hide evidence"
+    outputs:
+      - "incident timelines"
+      - "mitigation notes"
+
+# Functionalities: one skill and one prompt each; the tool lists
+# partition the served catalog.
+functionality:
+  - name: metrics_query
+    description: "Query metrics from Prometheus, Graphite, CloudWatch and Azure Monitor, and run dashboard panel queries."
+    use_when: "the agent needs metric values, series metadata or panel queries from the instance's datasources."
+    not_for: "log lines, trace spans or profile samples; those live in the logs, traces and profiles skills."
+    tools:
+      - query_prometheus
+      - query_prometheus_histogram
+      - list_prometheus_metric_names
+      - list_prometheus_metric_metadata
+      - list_prometheus_label_names
+      - list_prometheus_label_values
+      - query_graphite
+      - query_graphite_density
+      - list_graphite_metrics
+      - list_graphite_tags
+      - query_cloudwatch
+      - list_cloudwatch_metrics
+      - list_cloudwatch_namespaces
+      - list_cloudwatch_dimensions
+      - list_cloudwatch_dimension_values
+      - query_azure_monitor_metrics
+      - query_azure_resource_graph
+      - run_panel_query
+      - get_panel_image
+    steps:
+      - do: "Find the metric names and labels that exist."
+        tool: list_prometheus_metric_names
+        args: "{}"
+        check: "The result lists candidate metric names."
+      - do: "Run the query over the intended time range."
+        tool: query_prometheus
+        args: '{"query": "rate(http_requests_total[5m])", "start": "2026-12-07T00:00:00Z", "end": "2026-12-07T01:00:00Z", "step": "60s"}'
+        check: "The response carries series data or an explicit empty result."
+      - do: "Reproduce a dashboard panel's exact queries when the dashboard is the source of truth."
+        tool: run_panel_query
+        check: "Each panel query ran with the overrides you passed."
+
+  - name: logs_query
+    description: "Query log streams from Loki, CloudWatch Logs, Cloud Logging, Azure Log Analytics, Elasticsearch and Quickwit, and audit Loki label strategy."
+    use_when: "the agent needs log lines, log volume or label structure from the instance's logging datasources."
+    not_for: "metric values or trace spans; those live in the metrics and traces skills."
+    tools:
+      - query_loki_logs
+      - query_loki_patterns
+      - query_loki_stats
+      - list_loki_label_names
+      - list_loki_label_values
+      - analyze_loki_labels
+      - suggest_loki_alloy_label_config
+      - query_cloudwatch_logs
+      - list_cloudwatch_log_groups
+      - list_cloudwatch_log_group_fields
+      - query_cloud_logging
+      - list_cloud_logging_buckets
+      - list_cloud_logging_projects
+      - list_cloud_logging_views
+      - query_azure_log_analytics
+      - query_elasticsearch
+      - query_quickwit
+    steps:
+      - do: "Discover the label structure before querying."
+        tool: list_loki_label_names
+        args: "{}"
+        check: "The result lists the stream labels that exist."
+      - do: "Query the log lines with a selector and a bounded time range."
+        tool: query_loki_logs
+        args: '{"query": "{job=\"loki\"} |~ \"error\"", "limit": 50, "start": "2026-12-07T00:00:00Z", "end": "2026-12-07T01:00:00Z"}'
+        check: "The response carries log lines or an explicit empty result."
+      - do: "Audit a suspect label strategy before trusting its queries."
+        tool: analyze_loki_labels
+        check: "The verdicts name the missing base labels."
+
+  - name: traces_and_profiles
+    description: "Search, fetch, diff and aggregate traces from Tempo and X-Ray, and query CPU profiles from Pyroscope."
+    use_when: "the agent needs trace spans, trace comparisons or profile samples from the instance's observability datasources."
+    not_for: "metric values or log lines; those live in the metrics and logs skills."
+    tools:
+      - get_tempo_trace
+      - search_tempo_traces
+      - diff_tempo_traces
+      - query_tempo_exceptions
+      - query_tempo_metrics
+      - list_tempo_attribute_names
+      - list_tempo_attribute_values
+      - get_tempo_traceql_docs
+      - get_xray_trace
+      - search_xray_traces
+      - query_pyroscope
+      - list_pyroscope_label_names
+      - list_pyroscope_label_values
+      - list_pyroscope_profile_types
+    steps:
+      - do: "Search traces by service, duration and time range."
+        tool: search_tempo_traces
+        check: "The result lists candidate trace IDs."
+      - do: "Fetch one trace and read its span tree."
+        tool: get_tempo_trace
+        args: '{"traceId": "<trace-id>"}'
+        check: "The response carries the spans with their timing."
+      - do: "Compare a healthy and a slow trace when the difference is the question."
+        tool: diff_tempo_traces
+        check: "The summary names the differing spans."
+
+  - name: databases_query
+    description: "Query SQL and InfluxDB datasources, inspect database schema, and review database-obey-yourself recommendations and top queries."
+    use_when: "the agent needs rows, schema or database performance detail from the instance's SQL-style datasources."
+    not_for: "time-series metric queries against Prometheus or Graphite; those live in the metrics skill."
+    tools:
+      - query_sql
+      - list_sql_databases
+      - list_sql_tables
+      - describe_sql_table
+      - query_influxdb
+      - get_dbo11y_instance
+      - get_dbo11y_instance_detail
+      - get_dbo11y_query_detail
+      - list_dbo11y_instances
+      - list_dbo11y_recommendations
+      - list_dbo11y_top_queries
+    steps:
+      - do: "Discover the databases and tables in scope."
+        tool: list_sql_tables
+        check: "The result lists the tables of the chosen database."
+      - do: "Describe the table before writing any query against it."
+        tool: describe_sql_table
+        check: "The schema columns and types are visible."
+      - do: "Run a read-only query; remember SQL queries are write-capable and gate."
+        tool: query_sql
+        args: '{"query": "SELECT 1", "datasourceUid": "<uid>"}'
+        check: "The response carries rows or an explicit error."
+
+  - name: dashboards_work
+    description: "Search, read, update and version dashboards; manage folders, snapshots, deep links and panel images."
+    use_when: "the agent needs to find, read or change dashboards, folders or snapshots in the instance."
+    not_for: "alert rules or incident records; those live in the alerting and incident skills."
+    tools:
+      - search_dashboards
+      - get_dashboard_by_uid
+      - get_dashboard_property
+      - get_dashboard_summary
+      - get_dashboard_panel_queries
+      - list_dashboard_versions
+      - update_dashboard
+      - search_folders
+      - create_folder
+      - generate_deeplink
+      - render_grafana_app
+      - create_snapshot
+      - get_snapshot
+      - list_snapshots
+      - delete_snapshot
+    steps:
+      - do: "Find the dashboard by title or tag."
+        tool: search_dashboards
+        args: '{"query": "error rate"}'
+        check: "The result lists the dashboard UID."
+      - do: "Read the dashboard and its panel queries before any change."
+        tool: get_dashboard_panel_queries
+        args: '{"uid": "<uid>"}'
+        check: "Every panel query is visible with its datasource."
+      - do: "Apply the change with confirmation; dashboard updates are write-capable."
+        tool: update_dashboard
+        args: '{"uid": "<uid>", "dashboard": "<json>", "confirm": true}'
+        check: "The response confirms the saved version; list_dashboard_versions shows it."
+
+  - name: alerting_response
+    description: "Read and change alert rules, routing, silences and alert groups."
+    use_when: "the agent needs the alerting state of the instance or must change rules, routing or silences."
+    not_for: "incident records and on-call rosters; those live in the incident skill."
+    tools:
+      - alerting_rules_read
+      - alerting_rules_write
+      - alerting_manage_routing
+      - alerting_routing_write
+      - alerting_silences_read
+      - alerting_silences_write
+      - list_alert_groups
+      - get_alert_group
+      - update_alert_group
+    steps:
+      - do: "Read the current rules before touching them."
+        tool: alerting_rules_read
+        check: "The rule list shows the rules in scope."
+      - do: "Check the alert groups when firing alerts drive the work."
+        tool: list_alert_groups
+        check: "The groups and their alert counts are visible."
+      - do: "Apply the rule, routing or silence change with confirmation; alerting writes are write-capable."
+        tool: alerting_rules_write
+        args: '{"confirm": true}'
+        check: "The response confirms the change; read the rule back to verify."
+
+  - name: incident_response
+    description: "List, read and update incidents; add activity; manage annotations and read the on-call roster."
+    use_when: "the agent needs incident state, history or the on-call roster, or must act on an incident."
+    not_for: "alert rule definitions; those live in the alerting skill."
+    tools:
+      - list_incidents
+      - get_incident
+      - create_incident
+      - update_incident
+      - add_activity_to_incident
+      - list_incident_custom_fields
+      - get_current_oncall_users
+      - list_oncall_schedules
+      - list_oncall_teams
+      - list_oncall_users
+      - get_oncall_shift
+      - get_annotation_tags
+      - get_annotations
+      - create_annotation
+      - update_annotation
+      - delete_annotation
+    steps:
+      - do: "List the open incidents to find the one in scope."
+        tool: list_incidents
+        check: "The incident IDs and states are visible."
+      - do: "Read the incident and its custom fields before acting."
+        tool: get_incident
+        args: '{"incidentId": "<id>"}'
+        check: "The incident detail and fields are visible."
+      - do: "Record the action as activity with confirmation; incident updates are write-capable."
+        tool: add_activity_to_incident
+        args: '{"incidentId": "<id>", "activity": "mitigation started", "confirm": true}'
+        check: "The activity appears in the incident history."
+
+  - name: datasource_provisioning
+    description: "Inspect and change datasources, validate provisioning files, manage plugins, read RBAC and identity, and reach the documentation and raw API surfaces."
+    use_when: "the agent needs datasource, plugin, RBAC, identity or documentation state, or must provision."
+    not_for: "dashboard content or alert rules; those live in their own skills."
+    tools:
+      - list_datasources
+      - get_datasource
+      - create_datasource
+      - update_datasource
+      - check_datasources_health
+      - list_provisioning_repositories
+      - validate_provisioning_file
+      - get_plugin
+      - install_plugin
+      - search_plugin_information
+      - user_info
+      - list_users_by_org
+      - list_all_roles
+      - list_user_roles
+      - list_team_roles
+      - list_teams
+      - get_role_assignments
+      - get_role_details
+      - get_resource_description
+      - get_resource_permissions
+      - grafana_api_request
+      - search_docs
+      - get_doc
+    steps:
+      - do: "Read the datasources and their health before any change."
+        tool: check_datasources_health
+        args: "{}"
+        check: "Every datasource reports healthy or names its failure."
+      - do: "Check the instance identity and the RBAC scope you act under."
+        tool: user_info
+        check: "The login, org and admin flags match the expectation."
+      - do: "Apply datasource, plugin or raw-API changes with confirmation; provisioning and the raw API passthrough are write-capable."
+        tool: create_datasource
+        args: '{"confirm": true}'
+        check: "The new datasource lists and reports healthy."
+
+  - name: assistant_and_notebooks
+    description: "Drive the assistant, the notebooks and the agent-observability evaluation surfaces, and read query examples and assertions."
+    use_when: "the agent needs the assistant, notebook, generation or evaluation surfaces of the instance."
+    not_for: "raw metric or log queries; those live in the query skills."
+    tools:
+      - ask_assistant
+      - get_query_examples
+      - get_assertions
+      - list_notebooks
+      - search_notebooks
+      - get_notebook_by_uid
+      - create_notebook
+      - update_notebook
+      - delete_notebook
+      - render_notebook_pdf
+      - agento11y_manage_agents
+      - agento11y_manage_conversations
+      - agento11y_manage_eval_collections
+      - agento11y_manage_eval_rules
+      - agento11y_manage_evaluators
+      - agento11y_manage_experiments
+      - agento11y_manage_generations
+      - agento11y_manage_test_suites
+    steps:
+      - do: "Read the agent catalog and the conversation history first."
+        tool: agento11y_manage_conversations
+        check: "The conversations and agents are listed."
+      - do: "Ask the assistant when the question is about the instance itself."
+        tool: ask_assistant
+        args: '{"question": "which dashboards cover the payment service?"}'
+        check: "The answer cites the resources it used."
+      - do: "Change notebooks or evaluation artifacts with confirmation; notebook and evaluation writes are write-capable."
+        tool: update_notebook
+        args: '{"uid": "<uid>", "confirm": true}'
+        check: "The notebook reads back with the change."

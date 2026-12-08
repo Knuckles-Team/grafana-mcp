@@ -14,6 +14,7 @@ import asyncio
 import pytest
 from fastmcp import Client
 
+from grafana_mcp.content_gen.sources import tool_names
 from grafana_mcp.governance import (
     GATED_TOOLS,
     GENERATION_TOOLS,
@@ -30,7 +31,7 @@ pytestmark = pytest.mark.spec("CONN-GRAFANA-MCP-R005")
 def test_class_map_binds_to_snapshot(source_and_snapshot) -> None:
     """The frozen map is a partition of the committed catalog."""
     _, snapshot = source_and_snapshot
-    names = snapshot.names()
+    names = tool_names(snapshot)
     assert WRITE_TOOLS <= names
     assert GENERATION_TOOLS <= names
     assert GATED_TOOLS == WRITE_TOOLS | GENERATION_TOOLS
