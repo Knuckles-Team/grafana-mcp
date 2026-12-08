@@ -32,33 +32,25 @@ This spec is the owning change for the capability.
 
 An agent works with a live Grafana instance through the connector's namespaced surface. Every catalog tool answers as `grafana_<tool>`; the packaged skills, prompts and ontology serve alongside.
 
-**Given** the upstream binary is on the connector host's PATH and a Grafana instance answers the configured URL,
-**When** the agent lists tools and calls a read tool,
-**Then** the full catalog appears namespaced and the read result passes through unaltered.
+**Given** the upstream binary is on the connector host's PATH and a Grafana instance answers the configured URL, **When** the agent lists tools and calls a read tool, **Then** the full catalog appears namespaced and the read result passes through unaltered.
 
 ### User Story 2 - Writes stay gated until opened (Priority: P1)
 
 An operator keeps every write-capable tool closed. The agent cannot change dashboards, alerts, incidents or plugins by accident or by prompt injection.
 
-**Given** the operator switch `GRAFANA_MCP_ALLOW_WRITES` is unset or `0`,
-**When** the agent calls any tool the upstream does not annotate read-only,
-**Then** the call returns an actionable refusal payload and the upstream child receives nothing.
+**Given** the operator switch `GRAFANA_MCP_ALLOW_WRITES` is unset or `0`, **When** the agent calls any tool the upstream does not annotate read-only, **Then** the call returns an actionable refusal payload and the upstream child receives nothing.
 
 ### User Story 3 - Drift is caught before content ships stale (Priority: P2)
 
 An owner refreshes the committed tool snapshot after an upstream update. The offline gate proves rendered bytes; the live gate proves each tool fingerprint; a runtime mismatch marks the namespace `drifted` while the server keeps serving.
 
-**Given** the upstream binary is available on a check host,
-**When** `scripts/generate_grafana_content.py --live` runs against a changed catalog,
-**Then** the gate reports `CONTENT_SNAPSHOT_STALE` with the changed and new tool names and exits non-zero.
+**Given** the upstream binary is available on a check host, **When** `scripts/generate_grafana_content.py --live` runs against a changed catalog, **Then** the gate reports `CONTENT_SNAPSHOT_STALE` with the changed and new tool names and exits non-zero.
 
 ### User Story 4 - Readiness is answered locally (Priority: P2)
 
 An agent checks readiness before the first call. The answer is local and bounded; a Grafana that is down yields actionable text, never a protocol failure.
 
-**Given** the connector is serving,
-**When** the agent calls `handshake`,
-**Then** the tool reports binary presence, URL reachability and token validity, and makes no API request while the instance is unreachable.
+**Given** the connector is serving, **When** the agent calls `handshake`, **Then** the tool reports binary presence, URL reachability and token validity, and makes no API request while the instance is unreachable.
 
 ### Edge Cases
 
