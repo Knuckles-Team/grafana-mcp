@@ -126,7 +126,9 @@ def _contract_source(task: str, description: str, steps: list[tuple]) -> str:
         "    ToolUseContract(\n"
         f"        {task!r},\n"
         f"        description={description!r},\n"
-        "        steps=(\n" + "".join(_tool_step_source(s) for s in steps) + "        ),\n"
+        "        steps=(\n"
+        + "".join(_tool_step_source(s) for s in steps)
+        + "        ),\n"
         "    ),\n"
     )
 

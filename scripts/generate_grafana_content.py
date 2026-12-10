@@ -24,17 +24,18 @@ import argparse
 import asyncio
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
 
 from scion_sdk.manifest.tool_schema import compatibility_fingerprint
 
+from grafana_mcp.content_gen.contracts import render_contracts
 from grafana_mcp.content_gen.errors import (
     CONTENT_SNAPSHOT_MISSING,
     ContentError,
 )
-from grafana_mcp.content_gen.contracts import render_contracts
 from grafana_mcp.content_gen.ontology import render_ontology
 from grafana_mcp.content_gen.prompts import (
     render_prompts,
@@ -64,12 +65,27 @@ def _write(path: Path, text: str) -> None:
     path.write_text(text, encoding="utf-8")
 
 
+def _formatted(text: str, name: str) -> str:
+    """Format generated Python with the pinned ruff, as the commit hook does."""
+    done = subprocess.run(
+        [sys.executable, "-m", "ruff", "format", "--stdin-filename", name, "-"],
+        input=text,
+        capture_output=True,
+        text=True,
+        check=True,
+        cwd=Path(__file__).resolve().parent.parent,
+    )
+    return done.stdout
+
+
 def _committed_paths(source: GrafanaSource, snapshot: ToolSnapshot) -> dict[str, str]:
     """File name to rendered text, for all three content kinds."""
     files: dict[str, str] = {}
     files.update(render_skills(source, snapshot))
     files["ontology/grafana.ttl"] = render_ontology(source, snapshot)
-    files["connector_contracts.py"] = render_contracts(source, snapshot)
+    files["connector_contracts.py"] = _formatted(
+        render_contracts(source, snapshot), "grafana_mcp/connector_contracts.py"
+    )
     files.update(
         {
             f"prompts/{name}": text
