@@ -28,6 +28,56 @@
       "refusals are reported to the operator, never retried silently"
     ]
   },
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "grafana_search_dashboards",
+      "grafana_get_dashboard_by_uid",
+      "grafana_get_dashboard_property",
+      "grafana_get_dashboard_summary",
+      "grafana_get_dashboard_panel_queries",
+      "grafana_list_dashboard_versions",
+      "grafana_update_dashboard",
+      "grafana_search_folders",
+      "grafana_create_folder",
+      "grafana_generate_deeplink",
+      "grafana_render_grafana_app",
+      "grafana_create_snapshot",
+      "grafana_get_snapshot",
+      "grafana_list_snapshots",
+      "grafana_delete_snapshot"
+    ],
+    "skills": [
+      "grafana",
+      "grafana-dashboards-work"
+    ],
+    "data": {
+      "reads": [
+        "dashboards"
+      ],
+      "writes": [
+        "dashboards"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [
+        "grafana_update_dashboard",
+        "grafana_create_folder",
+        "grafana_generate_deeplink",
+        "grafana_render_grafana_app",
+        "grafana_create_snapshot",
+        "grafana_delete_snapshot"
+      ],
+      "never": [
+        "pass a credential as a tool argument",
+        "retry past a refusal",
+        "call a write-capable tool without the operator's approval"
+      ]
+    },
+    "outputs": [
+      "a summary of the dashboards work work and the names of the confirming calls"
+    ]
+  },
   "skills": [
     "grafana",
     "grafana-dashboards-work"

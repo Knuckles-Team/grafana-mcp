@@ -54,12 +54,12 @@ An agent checks readiness before the first call. The answer is local and bounded
 
 ### Edge Cases
 
-- The binary is missing from PATH: the namespace reads `unavailable` with the SDK spawn refusal code; the registry, the native tool and the content keep serving.
+- The binary is missing from PATH: the namespace reads `Backoff` (the SDK lifecycle state) with the SDK spawn refusal code; the registry, the native tool and the content keep serving.
 - Grafana is down: the bounded TCP probe fails; no HTTP request is attempted; the hint names the configured URL.
 - The token is missing or invalid: `handshake` reports it; the child spawn refuses when the reference cannot resolve.
 - A write arrives without confirmation: the refusal payload names the `confirm` parameter; a client without elicitation support is never sent an input request it cannot answer.
 - A read arrives with `confirm`: the parameter is stripped; the read runs directly.
-- The upstream drifts: the namespace reports `drifted` under the `warn` policy; the surface stays up.
+- The upstream drifts: the namespace reports `Degraded` with the reason `drifted` under the `warn` policy; the surface stays up.
 - The client lists before any call: the injected `confirm` parameter appears on gated tool schemas only.
 
 ## Requirements
@@ -77,6 +77,7 @@ See [requirements.md](requirements.md), [plan.md](plan.md), and [test-spec.md](t
 | FR-007 | `CONN-GRAFANA-MCP-R007` | [plan.md](plan.md) | T-007 | [test-spec.md](test-spec.md) |
 | FR-008 | `CONN-GRAFANA-MCP-R008` | [plan.md](plan.md) | T-008 | [test-spec.md](test-spec.md) |
 | FR-009 | `CONN-GRAFANA-MCP-R009` | [plan.md](plan.md) | T-009 | [test-spec.md](test-spec.md) |
+| FR-010 | `CONN-GRAFANA-MCP-R010` | [plan.md](plan.md) | T-010 | [test-spec.md](test-spec.md) |
 
 ## Success Criteria
 

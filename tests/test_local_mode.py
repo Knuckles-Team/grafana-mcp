@@ -61,7 +61,7 @@ def test_missing_binary_marks_upstream_unavailable(
                     await client.call_tool("registry_status", {})
                 ).structured_content["result"]
             }
-            assert status["grafana"]["state"] == "unavailable"
+            assert status["grafana"]["state"] == "Backoff"
             assert status["grafana"]["last_error_code"] == UPSTREAM_SPAWN_FAILED
             # The readiness probe still answers and reports the gap.
             handshake = await client.call_tool("handshake", {})

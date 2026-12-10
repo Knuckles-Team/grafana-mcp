@@ -4,7 +4,7 @@
 Modes:
   --refresh  start the upstream, read tools/list and the server version,
              and write content/snapshots/grafana.tools.json
-  --write    render the ontology, skill and prompts from the source and
+  --write    render the ontology, skill, prompts and surface declaration from the source and
              the snapshot, and write the generated files
   --check    render in memory and compare bytes with the committed files
              (the offline drift gate; needs no upstream)
@@ -34,6 +34,7 @@ from grafana_mcp.content_gen.errors import (
     CONTENT_SNAPSHOT_MISSING,
     ContentError,
 )
+from grafana_mcp.content_gen.contracts import render_contracts
 from grafana_mcp.content_gen.ontology import render_ontology
 from grafana_mcp.content_gen.prompts import (
     render_prompts,
@@ -68,6 +69,7 @@ def _committed_paths(source: GrafanaSource, snapshot: ToolSnapshot) -> dict[str,
     files: dict[str, str] = {}
     files.update(render_skills(source, snapshot))
     files["ontology/grafana.ttl"] = render_ontology(source, snapshot)
+    files["connector_contracts.py"] = render_contracts(source, snapshot)
     files.update(
         {
             f"prompts/{name}": text

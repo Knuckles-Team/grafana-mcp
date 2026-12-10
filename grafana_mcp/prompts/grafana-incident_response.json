@@ -28,6 +28,57 @@
       "refusals are reported to the operator, never retried silently"
     ]
   },
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "grafana_list_incidents",
+      "grafana_get_incident",
+      "grafana_create_incident",
+      "grafana_update_incident",
+      "grafana_add_activity_to_incident",
+      "grafana_list_incident_custom_fields",
+      "grafana_get_current_oncall_users",
+      "grafana_list_oncall_schedules",
+      "grafana_list_oncall_teams",
+      "grafana_list_oncall_users",
+      "grafana_get_oncall_shift",
+      "grafana_get_annotation_tags",
+      "grafana_get_annotations",
+      "grafana_create_annotation",
+      "grafana_update_annotation",
+      "grafana_delete_annotation"
+    ],
+    "skills": [
+      "grafana",
+      "grafana-incident-response"
+    ],
+    "data": {
+      "reads": [
+        "incidents"
+      ],
+      "writes": [
+        "incidents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [
+        "grafana_create_incident",
+        "grafana_update_incident",
+        "grafana_add_activity_to_incident",
+        "grafana_create_annotation",
+        "grafana_update_annotation",
+        "grafana_delete_annotation"
+      ],
+      "never": [
+        "pass a credential as a tool argument",
+        "retry past a refusal",
+        "call a write-capable tool without the operator's approval"
+      ]
+    },
+    "outputs": [
+      "a summary of the incident response work and the names of the confirming calls"
+    ]
+  },
   "skills": [
     "grafana",
     "grafana-incident-response"

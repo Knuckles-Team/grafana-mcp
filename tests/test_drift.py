@@ -54,7 +54,8 @@ def test_drifted_upstream_reports_drifted(
                     await client.call_tool("registry_status", {})
                 ).structured_content["result"]
             }
-            assert status["grafana"]["state"] == "drifted"
+            assert status["grafana"]["state"] == "Degraded"
+            assert status["grafana"]["reason"] == "drifted"
             # The connector surface stays up alongside the drifted upstream.
             tools = {tool.name for tool in await client.list_tools()}
             assert "handshake" in tools

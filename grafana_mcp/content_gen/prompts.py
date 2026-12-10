@@ -42,6 +42,16 @@ def _step_text(app: str, index: int, step) -> str:
     return text
 
 
+from grafana_mcp.governance import GATED_TOOLS
+
+#: Rules every functionality agent holds.
+_FUNCTION_NEVER = (
+    "pass a credential as a tool argument",
+    "retry past a refusal",
+    "call a write-capable tool without the operator's approval",
+)
+
+
 def _prompt(
     source: GrafanaSource, functionality, snapshot: ToolSnapshot
 ) -> dict[str, object]:
@@ -108,6 +118,27 @@ def _prompt(
                 "refusals are reported to the operator, never retried silently",
             ],
         },
+        "agent": {
+            "kind": "operator",
+            "tools": namespaced,
+            "skills": [app, skill_name(app, functionality.name)],
+            "data": {
+                "reads": list(functionality.reads),
+                "writes": list(functionality.writes),
+            },
+            "guardrails": {
+                "approval_required": [
+                    f"{app}_{tool}"
+                    for tool in functionality.tools
+                    if tool in GATED_TOOLS
+                ],
+                "never": list(_FUNCTION_NEVER),
+            },
+            "outputs": [
+                f"a summary of the {functionality.name.replace('_', ' ')} work "
+                "and the names of the confirming calls"
+            ],
+        },
         "skills": [app, skill_name(app, functionality.name)],
         "tools": namespaced,
         "requires_namespace": app,
@@ -126,7 +157,6 @@ def _role_prompt(
         _check_tools(app, func.tools, snapshot)
         skills.append(skill_name(app, name))
         tools += [f"{app}_{t}" for t in func.tools if f"{app}_{t}" not in tools]
-    locations = {loc.name: loc.where for loc in source.data_locations}
     directive = (
         f"You are the {role.title}. {role.goal} Work only through the "
         f"`{app}` namespace of the grafana-mcp connector; call `handshake` first. "
@@ -162,16 +192,13 @@ def _role_prompt(
             ],
         },
         "agent": {
-            "kind": "operator" if role.name == "operator" else "role",
+            "kind": "operator" if role.name == "operator" else "business-role",
+            **({} if role.name == "operator" else {"business_role": role.name}),
             "tools": tools,
             "skills": skills,
             "data": {
-                "reads": [
-                    f"{n}: {locations.get(n, '')}".strip(": ") for n in role.reads
-                ],
-                "writes": [
-                    f"{n}: {locations.get(n, '')}".strip(": ") for n in role.writes
-                ],
+                "reads": list(role.reads),
+                "writes": list(role.writes),
             },
             "guardrails": {
                 "approval_required": list(role.approval_required),

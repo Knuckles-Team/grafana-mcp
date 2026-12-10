@@ -28,6 +28,49 @@
       "refusals are reported to the operator, never retried silently"
     ]
   },
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "grafana_query_loki_logs",
+      "grafana_query_loki_patterns",
+      "grafana_query_loki_stats",
+      "grafana_list_loki_label_names",
+      "grafana_list_loki_label_values",
+      "grafana_analyze_loki_labels",
+      "grafana_suggest_loki_alloy_label_config",
+      "grafana_query_cloudwatch_logs",
+      "grafana_list_cloudwatch_log_groups",
+      "grafana_list_cloudwatch_log_group_fields",
+      "grafana_query_cloud_logging",
+      "grafana_list_cloud_logging_buckets",
+      "grafana_list_cloud_logging_projects",
+      "grafana_list_cloud_logging_views",
+      "grafana_query_azure_log_analytics",
+      "grafana_query_elasticsearch",
+      "grafana_query_quickwit"
+    ],
+    "skills": [
+      "grafana",
+      "grafana-logs-query"
+    ],
+    "data": {
+      "reads": [
+        "observability_data"
+      ],
+      "writes": []
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "pass a credential as a tool argument",
+        "retry past a refusal",
+        "call a write-capable tool without the operator's approval"
+      ]
+    },
+    "outputs": [
+      "a summary of the logs query work and the names of the confirming calls"
+    ]
+  },
   "skills": [
     "grafana",
     "grafana-logs-query"

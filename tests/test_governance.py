@@ -13,6 +13,7 @@ import asyncio
 
 import pytest
 from fastmcp import Client
+from scion_sdk.mcp.call_context import APPROVAL_META_KEY
 
 from grafana_mcp.content_gen.sources import tool_names
 from grafana_mcp.governance import (
@@ -26,6 +27,10 @@ from grafana_mcp.governance import (
 from grafana_mcp.mcp_server import build_server
 
 pytestmark = pytest.mark.spec("CONN-GRAFANA-MCP-R005")
+
+# The gateway attaches an approval reference to a call of a destructive tool;
+# the SDK refuses such a call without one, before the connector's own gate.
+APPROVED = {APPROVAL_META_KEY: "approved-by-gateway"}
 
 
 def test_class_map_binds_to_snapshot(source_and_snapshot) -> None:
@@ -96,7 +101,9 @@ def test_write_passes_with_explicit_confirmation(
             # `confirm` would fail schema validation, so success proves the
             # parameter was stripped before dispatch.
             result = await client.call_tool(
-                "grafana_create_folder", {"title": "team-x", "confirm": True}
+                "grafana_create_folder",
+                {"title": "team-x", "confirm": True},
+                meta=APPROVED,
             )
             assert result.is_error is False
             assert result.structured_content == {
@@ -106,6 +113,7 @@ def test_write_passes_with_explicit_confirmation(
             result = await client.call_tool(
                 "grafana_update_dashboard",
                 {"uid": "abc", "dashboard": "{}", "confirm": True},
+                meta=APPROVED,
             )
             assert result.is_error is False
             assert result.structured_content == {"saved": True, "uid": "abc"}

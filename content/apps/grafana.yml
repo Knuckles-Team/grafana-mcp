@@ -28,16 +28,34 @@ prerequisites:
 # Where the data lives; the ontology records these as data locations.
 data_locations:
   - name: dashboards
+    holds: [Dashboard]
+    instance: GRAFANA_URL
+    read_tool: search_dashboards
     where: "Dashboard JSON, folders, versions, snapshots and panel queries inside the configured instance, reached through the dashboard and folder tools."
   - name: alerts
+    holds: [AlertRule]
+    instance: GRAFANA_URL
+    read_tool: alerting_rules_read
     where: "Alert rules, routing trees, silences and alert groups inside the configured instance, reached through the alerting tools."
   - name: incidents
+    holds: [Incident]
+    instance: GRAFANA_URL
+    read_tool: list_incidents
     where: "Incidents, incident activity, on-call shifts, teams and annotations inside the configured instance, reached through the incident and on-call tools."
   - name: datasources
+    holds: [Datasource]
+    instance: GRAFANA_URL
+    read_tool: list_datasources
     where: "Datasource configurations, provisioning repositories, plugins and RBAC inside the configured instance, reached through the provisioning and admin tools."
   - name: observability_data
+    holds: [LogStream]
+    instance: GRAFANA_URL
+    read_tool: query_loki_logs
     where: "Metrics, logs, traces, profiles and database rows behind the instance's datasources, reached through the query tools; the instance stays the only door."
   - name: notebooks
+    holds: [Notebook]
+    instance: GRAFANA_URL
+    read_tool: list_notebooks
     where: "Assistant conversations, notebooks, generations and evaluation artifacts inside the configured instance, reached through the assistant and notebook tools."
 
 # Rows shared by every skill (symptom / cause / fix).
@@ -81,6 +99,9 @@ classes:
   - name: LogStream
     parent: Document
     description: "A log stream behind a logging datasource, queried by label and time range."
+  - name: Notebook
+    parent: Document
+    description: "An assistant or investigation notebook with its cells and generations."
 
 # Roles: the operator and the on-call engineer.
 roles:
@@ -152,6 +173,8 @@ roles:
 # partition the served catalog.
 functionality:
   - name: metrics_query
+    reads: [observability_data]
+    writes: []
     description: "Query metrics from Prometheus, Graphite, CloudWatch and Azure Monitor, and run dashboard panel queries."
     use_when: "the agent needs metric values, series metadata or panel queries from the instance's datasources."
     not_for: "log lines, trace spans or profile samples; those live in the logs, traces and profiles skills."
@@ -189,6 +212,8 @@ functionality:
         check: "Each panel query ran with the overrides you passed."
 
   - name: logs_query
+    reads: [observability_data]
+    writes: []
     description: "Query log streams from Loki, CloudWatch Logs, Cloud Logging, Azure Log Analytics, Elasticsearch and Quickwit, and audit Loki label strategy."
     use_when: "the agent needs log lines, log volume or label structure from the instance's logging datasources."
     not_for: "metric values or trace spans; those live in the metrics and traces skills."
@@ -224,6 +249,8 @@ functionality:
         check: "The verdicts name the missing base labels."
 
   - name: traces_and_profiles
+    reads: [observability_data]
+    writes: []
     description: "Search, fetch, diff and aggregate traces from Tempo and X-Ray, and query CPU profiles from Pyroscope."
     use_when: "the agent needs trace spans, trace comparisons or profile samples from the instance's observability datasources."
     not_for: "metric values or log lines; those live in the metrics and logs skills."
@@ -255,6 +282,8 @@ functionality:
         check: "The summary names the differing spans."
 
   - name: databases_query
+    reads: [observability_data]
+    writes: []
     description: "Query SQL and InfluxDB datasources, inspect database schema, and review database-obey-yourself recommendations and top queries."
     use_when: "the agent needs rows, schema or database performance detail from the instance's SQL-style datasources."
     not_for: "time-series metric queries against Prometheus or Graphite; those live in the metrics skill."
@@ -283,6 +312,8 @@ functionality:
         check: "The response carries rows or an explicit error."
 
   - name: dashboards_work
+    reads: [dashboards]
+    writes: [dashboards]
     description: "Search, read, update and version dashboards; manage folders, snapshots, deep links and panel images."
     use_when: "the agent needs to find, read or change dashboards, folders or snapshots in the instance."
     not_for: "alert rules or incident records; those live in the alerting and incident skills."
@@ -317,6 +348,8 @@ functionality:
         check: "The response confirms the saved version; list_dashboard_versions shows it."
 
   - name: alerting_response
+    reads: [alerts]
+    writes: [alerts]
     description: "Read and change alert rules, routing, silences and alert groups."
     use_when: "the agent needs the alerting state of the instance or must change rules, routing or silences."
     not_for: "incident records and on-call rosters; those live in the incident skill."
@@ -343,6 +376,8 @@ functionality:
         check: "The response confirms the change; read the rule back to verify."
 
   - name: incident_response
+    reads: [incidents]
+    writes: [incidents]
     description: "List, read and update incidents; add activity; manage annotations and read the on-call roster."
     use_when: "the agent needs incident state, history or the on-call roster, or must act on an incident."
     not_for: "alert rule definitions; those live in the alerting skill."
@@ -377,6 +412,8 @@ functionality:
         check: "The activity appears in the incident history."
 
   - name: datasource_provisioning
+    reads: [datasources]
+    writes: [datasources]
     description: "Inspect and change datasources, validate provisioning files, manage plugins, read RBAC and identity, and reach the documentation and raw API surfaces."
     use_when: "the agent needs datasource, plugin, RBAC, identity or documentation state, or must provision."
     not_for: "dashboard content or alert rules; those live in their own skills."
@@ -418,6 +455,8 @@ functionality:
         check: "The new datasource lists and reports healthy."
 
   - name: assistant_and_notebooks
+    reads: [notebooks]
+    writes: [notebooks]
     description: "Drive the assistant, the notebooks and the agent-observability evaluation surfaces, and read query examples and assertions."
     use_when: "the agent needs the assistant, notebook, generation or evaluation surfaces of the instance."
     not_for: "raw metric or log queries; those live in the query skills."

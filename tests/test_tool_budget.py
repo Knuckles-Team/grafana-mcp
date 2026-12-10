@@ -52,7 +52,7 @@ def test_initial_list_is_full_surface(
                     await client.call_tool("registry_status", {})
                 ).structured_content["result"]
             }
-            assert status["grafana"]["state"] == "ready"
+            assert status["grafana"]["state"] == "Ready"
             assert status["grafana"]["tool_count"] == len(FIXTURE_TOOLS)
 
     asyncio.run(scenario())

@@ -28,6 +28,46 @@
       "refusals are reported to the operator, never retried silently"
     ]
   },
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "grafana_get_tempo_trace",
+      "grafana_search_tempo_traces",
+      "grafana_diff_tempo_traces",
+      "grafana_query_tempo_exceptions",
+      "grafana_query_tempo_metrics",
+      "grafana_list_tempo_attribute_names",
+      "grafana_list_tempo_attribute_values",
+      "grafana_get_tempo_traceql_docs",
+      "grafana_get_xray_trace",
+      "grafana_search_xray_traces",
+      "grafana_query_pyroscope",
+      "grafana_list_pyroscope_label_names",
+      "grafana_list_pyroscope_label_values",
+      "grafana_list_pyroscope_profile_types"
+    ],
+    "skills": [
+      "grafana",
+      "grafana-traces-and-profiles"
+    ],
+    "data": {
+      "reads": [
+        "observability_data"
+      ],
+      "writes": []
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "pass a credential as a tool argument",
+        "retry past a refusal",
+        "call a write-capable tool without the operator's approval"
+      ]
+    },
+    "outputs": [
+      "a summary of the traces and profiles work and the names of the confirming calls"
+    ]
+  },
   "skills": [
     "grafana",
     "grafana-traces-and-profiles"
