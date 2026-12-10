@@ -28,6 +28,51 @@
       "refusals are reported to the operator, never retried silently"
     ]
   },
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "grafana_query_prometheus",
+      "grafana_query_prometheus_histogram",
+      "grafana_list_prometheus_metric_names",
+      "grafana_list_prometheus_metric_metadata",
+      "grafana_list_prometheus_label_names",
+      "grafana_list_prometheus_label_values",
+      "grafana_query_graphite",
+      "grafana_query_graphite_density",
+      "grafana_list_graphite_metrics",
+      "grafana_list_graphite_tags",
+      "grafana_query_cloudwatch",
+      "grafana_list_cloudwatch_metrics",
+      "grafana_list_cloudwatch_namespaces",
+      "grafana_list_cloudwatch_dimensions",
+      "grafana_list_cloudwatch_dimension_values",
+      "grafana_query_azure_monitor_metrics",
+      "grafana_query_azure_resource_graph",
+      "grafana_run_panel_query",
+      "grafana_get_panel_image"
+    ],
+    "skills": [
+      "grafana",
+      "grafana-metrics-query"
+    ],
+    "data": {
+      "reads": [
+        "observability_data"
+      ],
+      "writes": []
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "pass a credential as a tool argument",
+        "retry past a refusal",
+        "call a write-capable tool without the operator's approval"
+      ]
+    },
+    "outputs": [
+      "a summary of the metrics query work and the names of the confirming calls"
+    ]
+  },
   "skills": [
     "grafana",
     "grafana-metrics-query"

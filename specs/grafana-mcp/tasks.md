@@ -13,3 +13,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R001 description`. Order is prod
 - [ ] T007 [US1] CONN-GRAFANA-MCP-R007 Degrade when the upstream is absent: `unavailable` state, server and content keep serving.
 - [ ] T008 [US1] CONN-GRAFANA-MCP-R008 Acceptance: the phase-1 gate proves the connector end to end against the fixture.
 - [ ] T009 [US3] CONN-GRAFANA-MCP-R009 Render and serve the content tier: router and functionality skills, prompt packs, ontology rollup; all renders refuse unknown tools.
+- [ ] T010 [US3] CONN-GRAFANA-MCP-R010 Declare the whole surface: contracts, links, locations, business role, upstream tools and complete agent prompts, rendered from the authored source and the snapshot.

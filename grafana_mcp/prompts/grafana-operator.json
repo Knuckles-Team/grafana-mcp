@@ -184,19 +184,19 @@
     ],
     "data": {
       "reads": [
-        "dashboards: Dashboard JSON, folders, versions, snapshots and panel queries inside the configured instance, reached through the dashboard and folder tools.",
-        "alerts: Alert rules, routing trees, silences and alert groups inside the configured instance, reached through the alerting tools.",
-        "incidents: Incidents, incident activity, on-call shifts, teams and annotations inside the configured instance, reached through the incident and on-call tools.",
-        "datasources: Datasource configurations, provisioning repositories, plugins and RBAC inside the configured instance, reached through the provisioning and admin tools.",
-        "observability_data: Metrics, logs, traces, profiles and database rows behind the instance's datasources, reached through the query tools; the instance stays the only door.",
-        "notebooks: Assistant conversations, notebooks, generations and evaluation artifacts inside the configured instance, reached through the assistant and notebook tools."
+        "dashboards",
+        "alerts",
+        "incidents",
+        "datasources",
+        "observability_data",
+        "notebooks"
       ],
       "writes": [
-        "dashboards: Dashboard JSON, folders, versions, snapshots and panel queries inside the configured instance, reached through the dashboard and folder tools.",
-        "alerts: Alert rules, routing trees, silences and alert groups inside the configured instance, reached through the alerting tools.",
-        "incidents: Incidents, incident activity, on-call shifts, teams and annotations inside the configured instance, reached through the incident and on-call tools.",
-        "datasources: Datasource configurations, provisioning repositories, plugins and RBAC inside the configured instance, reached through the provisioning and admin tools.",
-        "notebooks: Assistant conversations, notebooks, generations and evaluation artifacts inside the configured instance, reached through the assistant and notebook tools."
+        "dashboards",
+        "alerts",
+        "incidents",
+        "datasources",
+        "notebooks"
       ]
     },
     "guardrails": {

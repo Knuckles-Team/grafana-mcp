@@ -28,6 +28,46 @@
       "refusals are reported to the operator, never retried silently"
     ]
   },
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "grafana_query_sql",
+      "grafana_list_sql_databases",
+      "grafana_list_sql_tables",
+      "grafana_describe_sql_table",
+      "grafana_query_influxdb",
+      "grafana_get_dbo11y_instance",
+      "grafana_get_dbo11y_instance_detail",
+      "grafana_get_dbo11y_query_detail",
+      "grafana_list_dbo11y_instances",
+      "grafana_list_dbo11y_recommendations",
+      "grafana_list_dbo11y_top_queries"
+    ],
+    "skills": [
+      "grafana",
+      "grafana-databases-query"
+    ],
+    "data": {
+      "reads": [
+        "observability_data"
+      ],
+      "writes": []
+    },
+    "guardrails": {
+      "approval_required": [
+        "grafana_query_sql",
+        "grafana_query_influxdb"
+      ],
+      "never": [
+        "pass a credential as a tool argument",
+        "retry past a refusal",
+        "call a write-capable tool without the operator's approval"
+      ]
+    },
+    "outputs": [
+      "a summary of the databases query work and the names of the confirming calls"
+    ]
+  },
   "skills": [
     "grafana",
     "grafana-databases-query"

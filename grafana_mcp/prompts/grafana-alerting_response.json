@@ -28,6 +28,48 @@
       "refusals are reported to the operator, never retried silently"
     ]
   },
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "grafana_alerting_rules_read",
+      "grafana_alerting_rules_write",
+      "grafana_alerting_manage_routing",
+      "grafana_alerting_routing_write",
+      "grafana_alerting_silences_read",
+      "grafana_alerting_silences_write",
+      "grafana_list_alert_groups",
+      "grafana_get_alert_group",
+      "grafana_update_alert_group"
+    ],
+    "skills": [
+      "grafana",
+      "grafana-alerting-response"
+    ],
+    "data": {
+      "reads": [
+        "alerts"
+      ],
+      "writes": [
+        "alerts"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [
+        "grafana_alerting_rules_write",
+        "grafana_alerting_routing_write",
+        "grafana_alerting_silences_write",
+        "grafana_update_alert_group"
+      ],
+      "never": [
+        "pass a credential as a tool argument",
+        "retry past a refusal",
+        "call a write-capable tool without the operator's approval"
+      ]
+    },
+    "outputs": [
+      "a summary of the alerting response work and the names of the confirming calls"
+    ]
+  },
   "skills": [
     "grafana",
     "grafana-alerting-response"

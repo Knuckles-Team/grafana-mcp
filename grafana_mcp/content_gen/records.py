@@ -91,6 +91,8 @@ class Functionality:
     use_when: str = ""
     not_for: str = ""
     recovery: tuple[Recovery, ...] = field(default_factory=tuple)
+    reads: tuple[str, ...] = field(default_factory=tuple)
+    writes: tuple[str, ...] = field(default_factory=tuple)
 
     @classmethod
     def from_items(cls, rows) -> tuple[Functionality, ...]:
@@ -104,6 +106,8 @@ class Functionality:
                 use_when=str(item.get("use_when", "")),
                 not_for=str(item.get("not_for", "")),
                 recovery=Recovery.from_rows(item.get("recovery", [])),
+                reads=tuple(str(v) for v in item.get("reads", [])),
+                writes=tuple(str(v) for v in item.get("writes", [])),
             )
             for item in rows or []
             if isinstance(item, dict) and item.get("name")
@@ -128,12 +132,21 @@ class DataLocation:
 
     name: str
     where: str
+    holds: tuple[str, ...] = field(default_factory=tuple)
+    instance: str = ""
+    read_tool: str = ""
 
     @classmethod
     def from_items(cls, rows) -> tuple[DataLocation, ...]:
         """Every authored data-location row, keeping well-formed rows only."""
         return tuple(
-            cls(name=str(i["name"]), where=str(i.get("where", "")))
+            cls(
+                name=str(i["name"]),
+                where=str(i.get("where", "")),
+                holds=tuple(str(v) for v in i.get("holds", [])),
+                instance=str(i.get("instance", "")),
+                read_tool=str(i.get("read_tool", "")),
+            )
             for i in rows or []
             if isinstance(i, dict) and i.get("name")
         )

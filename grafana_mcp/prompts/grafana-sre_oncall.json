@@ -25,7 +25,8 @@
     ]
   },
   "agent": {
-    "kind": "role",
+    "kind": "business-role",
+    "business_role": "sre_oncall",
     "tools": [
       "grafana_query_prometheus",
       "grafana_query_prometheus_histogram",
@@ -113,13 +114,13 @@
     ],
     "data": {
       "reads": [
-        "alerts: Alert rules, routing trees, silences and alert groups inside the configured instance, reached through the alerting tools.",
-        "incidents: Incidents, incident activity, on-call shifts, teams and annotations inside the configured instance, reached through the incident and on-call tools.",
-        "observability_data: Metrics, logs, traces, profiles and database rows behind the instance's datasources, reached through the query tools; the instance stays the only door."
+        "alerts",
+        "incidents",
+        "observability_data"
       ],
       "writes": [
-        "incidents: Incidents, incident activity, on-call shifts, teams and annotations inside the configured instance, reached through the incident and on-call tools.",
-        "alerts: Alert rules, routing trees, silences and alert groups inside the configured instance, reached through the alerting tools."
+        "incidents",
+        "alerts"
       ]
     },
     "guardrails": {

@@ -12,6 +12,7 @@ import asyncio
 
 import pytest
 from fastmcp import Client
+from scion_sdk.mcp.call_context import APPROVAL_META_KEY
 from scion_sdk.mcp.upstreams.activation import REGISTRY_TOOL_NAMES
 
 from grafana_mcp.mcp_server import build_server
@@ -65,7 +66,9 @@ def test_phase1_gate(clean_upstream_env, grafana_cli_factory, monkeypatch) -> No
 
             # A write passes only with the explicit confirmation.
             write = await client.call_tool(
-                "grafana_create_folder", {"title": "team-x", "confirm": True}
+                "grafana_create_folder",
+                {"title": "team-x", "confirm": True},
+                meta={APPROVAL_META_KEY: "approved-by-gateway"},
             )
             assert write.is_error is False
             assert write.structured_content == {"folder": "team-x", "created": True}
@@ -81,7 +84,7 @@ def test_phase1_gate(clean_upstream_env, grafana_cli_factory, monkeypatch) -> No
                     await client.call_tool("registry_status", {})
                 ).structured_content["result"]
             }
-            assert status["grafana"]["state"] == "ready"
+            assert status["grafana"]["state"] == "Ready"
             assert status["grafana"]["tool_count"] == len(FIXTURE_TOOLS)
 
     asyncio.run(scenario())
