@@ -93,3 +93,32 @@ See [requirements.md](requirements.md), [plan.md](plan.md), and [test-spec.md](t
 - A-2: The instance credential is a Grafana service-account token supplied to the connector process as `GRAFANA_MCP_API_KEY`. Status: decided D-1. Decision: the token crosses into the child only through the declared secret reference.
 - A-3: The instance URL is non-secret configuration supplied as `GRAFANA_URL`; the upstream default is `localhost:3000`. Status: resolved-by-fact upstream `mcpgrafana.go` constant `defaultGrafanaHost`.
 - A-4: A tool is write-capable exactly when the upstream does not annotate it `readOnlyHint: true`; the gated set is the 31 non-read-only tools of the target release. Status: resolved-by-fact annotation survey recorded in [research.md](research.md).
+
+## Cross-connector use cases
+
+### CQ-1 Which dashboards watch each business service?
+
+Joins Dashboard from grafana-mcp with CmdbBusinessService from servicenow-api and FactSheet from leanix-agent.
+
+- Join keys: the shared service key `service:{name}` of the service-slo-link contract; the business service name is the anchor and the dashboard folder title is the reference.
+- OWL: `grafana:observesService` is a sub-property of `core:observesService` with domain `Dashboard` and range `core:LinkKey`; the engine derives the join over `hasLinkKey`.
+- SHACL: each Dashboard has at most one observesService per folder; the key matches `service:[a-z0-9-]+`.
+- UQL: match (s:CmdbBusinessService)-[:hasLinkKey]->(k:LinkKey)<-[:observesService]-(d:Dashboard) return s.name, d.title
+
+### CQ-2 Which services have a dashboard but no uptime monitor?
+
+Joins Dashboard from grafana-mcp with UptimeMonitor from uptime-kuma-agent and Deployment from container-manager-mcp.
+
+- Join keys: the shared service key `service:{name}`; the deployment service name is the anchor.
+- OWL: `core:observesService` is derived over the key for both observing classes; a service with no UptimeMonitor reference is the open case.
+- SHACL: a key node has a contract and a key property, both strings, and at least one anchor.
+- UQL: match (p:Deployment)-[:hasLinkKey]->(k:LinkKey)<-[:observesService]-(d:Dashboard) where not exists ((m:UptimeMonitor)-[:observesService]->(k)) return p.name
+
+### CQ-3 Which dashboards and traces describe the same service?
+
+Joins Dashboard from grafana-mcp with Trace from langfuse-agent and FactSheet from leanix-agent.
+
+- Join keys: the shared service key `service:{name}`; the fact sheet name is the anchor.
+- OWL: `core:observesService` links each observing record to the same key node as the fact sheet.
+- SHACL: a dashboard folder title that is no service name emits no key edge.
+- UQL: match (f:FactSheet)-[:hasLinkKey]->(k:LinkKey)<-[:observesService]-(d:Dashboard), (k)<-[:observesService]-(t:Trace) return f.name, d.title, count(t)

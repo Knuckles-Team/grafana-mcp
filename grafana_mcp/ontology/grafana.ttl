@@ -77,6 +77,13 @@ app:locatedAt a owl:DatatypeProperty ;
     rdfs:domain app:DataLocation ;
     rdfs:range xsd:string .
 
+app:observesService a owl:ObjectProperty ;
+    rdfs:subPropertyOf core:observesService ;
+    rdfs:label "observes service" ;
+    rdfs:comment "Links a dashboard to the shared service key of the service its folder names (service-slo-link, reference)." ;
+    rdfs:domain app:Dashboard ;
+    rdfs:range core:LinkKey .
+
 app:app a app:GrafanaApp ;
     app:appNamespace "grafana" ;
     app:appVersion "2.5.0" .
