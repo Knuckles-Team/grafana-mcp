@@ -15,3 +15,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R001 description`. Order is prod
 - [ ] T009 [US3] CONN-GRAFANA-MCP-R009 Render and serve the content tier: router and functionality skills, prompt packs, ontology rollup; all renders refuse unknown tools.
 - [ ] T010 [US3] CONN-GRAFANA-MCP-R010 Declare the whole surface: contracts, links, locations, business role, upstream tools and complete agent prompts, rendered from the authored source and the snapshot.
 - [x] T011 [US1] CONN-GRAFANA-MCP-R011 Serve the scion-sdk 0.16 line: move the pin, relock, and bind the test.
+- [ ] T012 [US1] CONN-GRAFANA-MCP-R012 Serve the surface through the package aggregator: keep the declaration module as the re-export, keep the served surface byte-identical and bind the differential test.
