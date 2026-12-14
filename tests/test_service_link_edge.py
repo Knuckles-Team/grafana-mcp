@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from link_support import emit, key_nodes, link_edges
+from link_support import emit, key_nodes, link_edges, served_declaration
 from scion_sdk.ingest.live_declaration import build_declaration, load_declaration
 from scion_sdk.links import declaration_problem, get_contract, normalize_key
 
@@ -78,3 +78,16 @@ def test_an_unusable_key_refuses_one_edge_and_not_the_run() -> None:
     (sample,) = report.link_refusal_samples
     assert (sample.record_id, sample.code) == ("d-1", "LINK_KEY_INVALID")
     assert {source for source, _, _ in link_edges(changes)} == {"d-2"}
+
+
+@pytest.mark.spec("CONN-GRAFANA-MCP-R013")
+def test_the_served_resources_declare_the_edge() -> None:
+    """The declaration read back from connector://resources keeps the edge."""
+    spec = served_declaration(PACKAGE).source(SOURCE)
+    assert spec is not None
+    (edge,) = spec.edges
+    assert (edge.contract, edge.role, edge.relationship) == (
+        "service-slo-link",
+        "reference",
+        "observesService",
+    )
