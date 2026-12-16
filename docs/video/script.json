@@ -1,0 +1,37 @@
+{
+  "topic": "grafana-mcp — the grafana upstream registry",
+  "voice": "af_heart",
+  "speed": 165,
+  "sentences": [
+    {
+      "beat": "hook",
+      "source": "README.md",
+      "text": "The upstream is a single release binary; it needs no runtime of its own."
+    },
+    {
+      "beat": "framing",
+      "source": "README.md",
+      "text": "grafana-mcp serves its domain over MCP as an agent-connector-sdk connector."
+    },
+    {
+      "beat": "tools",
+      "source": "README.md",
+      "text": "Specs live under specs/."
+    },
+    {
+      "beat": "tools",
+      "source": "README.md",
+      "text": "Maintained by the Knuckles Team."
+    },
+    {
+      "beat": "tools",
+      "source": "README.md",
+      "text": "Open an issue or a pull request on GitHub."
+    },
+    {
+      "beat": "tools",
+      "source": "README.md",
+      "text": "Every change carries a Spec: trailer; see AGENTS.md."
+    }
+  ]
+}
