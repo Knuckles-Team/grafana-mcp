@@ -122,3 +122,5 @@ Joins Dashboard from grafana-mcp with Trace from langfuse-agent and FactSheet fr
 - OWL: `core:observesService` links each observing record to the same key node as the fact sheet.
 - SHACL: a dashboard folder title that is no service name emits no key edge.
 - UQL: match (f:FactSheet)-[:hasLinkKey]->(k:LinkKey)<-[:observesService]-(d:Dashboard), (k)<-[:observesService]-(t:Trace) return f.name, d.title, count(t)
+
+Cross-repo ID: PIPE-PAGES-R071 (pipelines' video hosting rule — the release-asset publication of CONN-GRAFANA-MCP-R015; it resolves against pipelines' main when its hosting PR merges).

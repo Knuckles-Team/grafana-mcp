@@ -54,3 +54,4 @@ Reviewer: Knuckles-Team orchestrator (pull-request review; the lane agent is the
 - R-2: A literal URL in the declaration would be refused by the SDK grammar. Closed by: `CONN-GRAFANA-MCP-R001` (the URL travels the inherit whitelist).
 - R-3: The content tier could drift silently if only the runtime pin were checked. Closed by: `CONN-GRAFANA-MCP-R006` (byte gate plus fingerprint gate).
 - R-4: Confirmation could leak to the child as an unknown argument. Closed by: `CONN-GRAFANA-MCP-R005` (the middleware strips `confirm` before dispatch; the fixture test proves the child never sees it).
+- The hosting rule and the digest reference implementation are owned in pipelines (PIPE-PAGES-R071): CONN-GRAFANA-MCP-R014 and CONN-GRAFANA-MCP-R015 consume them by reference; this connector commits the scene sources, the digest record and the README embed.
