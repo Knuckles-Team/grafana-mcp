@@ -2,7 +2,7 @@
 name: grafana
 skill_type: skill
 description: >-
-  Grafana instance work through the first-party mcp-grafana upstream - query metrics, logs, traces, profiles and databases, work dashboards and folders, respond to alerts and incidents, provision datasources and plugins, and drive the assistant and notebook surfaces. Use when the agent must work with a live Grafana instance through the grafana_* tools and needs the right functionality skill. Do NOT use for Grafana Cloud account administration outside the configured instance, or for any other observability backend.
+  Grafana instance work through the first-party mcp-grafana upstream - query metrics, logs, traces, profiles and databases, work dashboards and folders, respond to alerts and incidents, provision datasources and plugins, and drive the assistant and notebook surfaces. Use when the agent must work with a live Grafana instance through the Grafana tools and needs the right functionality skill. Do NOT use for Grafana Cloud account administration outside the configured instance, or for any other observability backend.
 license: MIT
 tags: [grafana, observability, mcp]
 metadata:

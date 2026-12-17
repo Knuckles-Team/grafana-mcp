@@ -74,7 +74,7 @@ def render_skill(source: GrafanaSource, snapshot: ToolSnapshot) -> str:
         _check_tools(app, func.tools, snapshot)
     description = (
         f"{source.summary} Use when the agent must work with a live Grafana "
-        "instance through the grafana_* tools and needs the right "
+        "instance through the Grafana tools and needs the right "
         "functionality skill. Do NOT use for Grafana Cloud account "
         "administration outside the configured instance, or for any other "
         "observability backend."

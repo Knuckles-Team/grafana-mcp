@@ -67,3 +67,16 @@ def test_prompts_link_existing_skills() -> None:
         document = json.loads(path.read_text(encoding="utf-8"))
         assert document["skills"], path.name
         assert set(document["skills"]) <= names, path.name
+
+
+def test_skill_front_matter_avoids_the_characters_the_engine_refuses() -> None:
+    """The engine refuses a front-matter line holding any of ``& * ! { }``."""
+    refused = re.compile(r"[&*!{}]")
+    skills = sorted(ROOT.glob("skills/*/SKILL.md"))
+    assert skills
+    for path in skills:
+        lines = path.read_text(encoding="utf-8").split("\n")
+        assert lines[0] == "---", path
+        end = lines.index("---", 1)
+        for number, line in enumerate(lines[1:end], start=2):
+            assert not refused.search(line), f"{path.name}:{number} {line[:60]}"
