@@ -26,6 +26,17 @@ Governing spec: [spec.md](spec.md).
 | T-009.1 | `CONN-GRAFANA-MCP-R009` | `tests/test_content_surfaces.py::test_served_content_surfaces` | The served server lists the packaged skills, prompts and ontology through the SDK content surfaces. |
 | T-009.2 | `CONN-GRAFANA-MCP-R009` | `tests/test_ontology_rollup.py::test_ontology_parses` | The rendered Turtle parses and carries the app, class, use-case and contract individuals. |
 | T-010 | `CONN-GRAFANA-MCP-R010` | `tests/test_surface_declaration.py::test_served_surface_has_no_finding` | The SDK surface check over the served surface lists no finding. |
+| T-011 | `CONN-GRAFANA-MCP-R014` | `tests/test_agent_rows.py` | The prompt `grafana-alerting_response` has exactly one row and the row names only tools the prompt holds. |
+| T-012 | `CONN-GRAFANA-MCP-R015` | `tests/test_agent_rows.py` | The prompt `grafana-assistant_and_notebooks` has exactly one row and the row names only tools the prompt holds. |
+| T-013 | `CONN-GRAFANA-MCP-R016` | `tests/test_agent_rows.py` | The prompt `grafana-dashboards_work` has exactly one row and the row names only tools the prompt holds. |
+| T-014 | `CONN-GRAFANA-MCP-R017` | `tests/test_agent_rows.py` | The prompt `grafana-databases_query` has exactly one row and the row names only tools the prompt holds. |
+| T-015 | `CONN-GRAFANA-MCP-R018` | `tests/test_agent_rows.py` | The prompt `grafana-datasource_provisioning` has exactly one row and the row names only tools the prompt holds. |
+| T-016 | `CONN-GRAFANA-MCP-R019` | `tests/test_agent_rows.py` | The prompt `grafana-incident_response` has exactly one row and the row names only tools the prompt holds. |
+| T-017 | `CONN-GRAFANA-MCP-R020` | `tests/test_agent_rows.py` | The prompt `grafana-logs_query` has exactly one row and the row names only tools the prompt holds. |
+| T-018 | `CONN-GRAFANA-MCP-R021` | `tests/test_agent_rows.py` | The prompt `grafana-metrics_query` has exactly one row and the row names only tools the prompt holds. |
+| T-019 | `CONN-GRAFANA-MCP-R022` | `tests/test_agent_rows.py` | The prompt `grafana-operator` has exactly one row and the row names only tools the prompt holds. |
+| T-020 | `CONN-GRAFANA-MCP-R023` | `tests/test_agent_rows.py` | The prompt `grafana-sre_oncall` has exactly one row and the row names only tools the prompt holds. |
+| T-021 | `CONN-GRAFANA-MCP-R024` | `tests/test_agent_rows.py` | The prompt `grafana-traces_and_profiles` has exactly one row and the row names only tools the prompt holds. |
 | T-010.1 | `CONN-GRAFANA-MCP-R010` | `tests/test_surface_declaration.py::test_every_snapshot_tool_is_declared_and_stepped` | Every snapshot tool is a declared upstream tool and a contract step; the native tools are stepped too. |
 | T-010.2 | `CONN-GRAFANA-MCP-R010` | `tests/test_surface_declaration.py::test_gated_tools_declare_the_write_refusals` | Gated steps carry `confirm` and the writes-disabled refusal; read steps carry none; write-class tools are destructive. |
 | T-010.3 | `CONN-GRAFANA-MCP-R010` | `tests/test_surface_declaration.py::test_business_role_has_its_prompt_and_operator_exists` | The operator prompt and the on-call business-role prompt are complete agent definitions. |

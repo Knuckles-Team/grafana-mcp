@@ -17,3 +17,14 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R001 description`. Order is prod
 - [x] T011 [US1] CONN-GRAFANA-MCP-R011 Serve the scion-sdk 0.17 line: move the pin, relock, and bind the test.
 - [ ] T012 [US1] CONN-GRAFANA-MCP-R012 Serve the surface through the package aggregator: keep the declaration module as the re-export, keep the served surface byte-identical and bind the differential test.
 - [x] T013 [US1] CONN-GRAFANA-MCP-R013 Emit the service-slo-link reference edge for dashboards: declare the source, declare the property in the generator, regenerate, and bind the tests.
+- [ ] T014 [US1] CONN-GRAFANA-MCP-R014 Grafana Alerting Response Specialist agent: read and change alert rules, routing, silences and alert groups.
+- [ ] T015 [US1] CONN-GRAFANA-MCP-R015 Grafana Assistant And Notebooks Specialist agent.
+- [ ] T016 [US1] CONN-GRAFANA-MCP-R016 Grafana Dashboards Work Specialist agent.
+- [ ] T017 [US1] CONN-GRAFANA-MCP-R017 Grafana Databases Query Specialist agent.
+- [ ] T018 [US1] CONN-GRAFANA-MCP-R018 Grafana Datasource Provisioning Specialist agent.
+- [ ] T019 [US1] CONN-GRAFANA-MCP-R019 Grafana Incident Response Specialist agent.
+- [ ] T020 [US1] CONN-GRAFANA-MCP-R020 Grafana Logs Query Specialist agent.
+- [ ] T021 [US1] CONN-GRAFANA-MCP-R021 Grafana Metrics Query Specialist agent.
+- [ ] T022 [US1] CONN-GRAFANA-MCP-R022 Grafana Connector Operator agent: keep the instance reachable, the token valid, and every write approved.
+- [ ] T023 [US1] CONN-GRAFANA-MCP-R023 On-Call Engineer agent: detect, triage and resolve incidents through the instance's own surfaces.
+- [ ] T024 [US1] CONN-GRAFANA-MCP-R024 Grafana Traces And Profiles Specialist agent.

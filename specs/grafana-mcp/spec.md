@@ -78,6 +78,17 @@ See [requirements.md](requirements.md), [plan.md](plan.md), and [test-spec.md](t
 | FR-008 | `CONN-GRAFANA-MCP-R008` | [plan.md](plan.md) | T-008 | [test-spec.md](test-spec.md) |
 | FR-009 | `CONN-GRAFANA-MCP-R009` | [plan.md](plan.md) | T-009 | [test-spec.md](test-spec.md) |
 | FR-010 | `CONN-GRAFANA-MCP-R010` | [plan.md](plan.md) | T-010 | [test-spec.md](test-spec.md) |
+| FR-001 | `CONN-GRAFANA-MCP-R014` | [plan.md](plan.md) | T-011 | [test-spec.md](test-spec.md) |
+| FR-002 | `CONN-GRAFANA-MCP-R015` | [plan.md](plan.md) | T-012 | [test-spec.md](test-spec.md) |
+| FR-003 | `CONN-GRAFANA-MCP-R016` | [plan.md](plan.md) | T-013 | [test-spec.md](test-spec.md) |
+| FR-004 | `CONN-GRAFANA-MCP-R017` | [plan.md](plan.md) | T-014 | [test-spec.md](test-spec.md) |
+| FR-005 | `CONN-GRAFANA-MCP-R018` | [plan.md](plan.md) | T-015 | [test-spec.md](test-spec.md) |
+| FR-006 | `CONN-GRAFANA-MCP-R019` | [plan.md](plan.md) | T-016 | [test-spec.md](test-spec.md) |
+| FR-007 | `CONN-GRAFANA-MCP-R020` | [plan.md](plan.md) | T-017 | [test-spec.md](test-spec.md) |
+| FR-008 | `CONN-GRAFANA-MCP-R021` | [plan.md](plan.md) | T-018 | [test-spec.md](test-spec.md) |
+| FR-009 | `CONN-GRAFANA-MCP-R022` | [plan.md](plan.md) | T-019 | [test-spec.md](test-spec.md) |
+| FR-010 | `CONN-GRAFANA-MCP-R023` | [plan.md](plan.md) | T-020 | [test-spec.md](test-spec.md) |
+| FR-011 | `CONN-GRAFANA-MCP-R024` | [plan.md](plan.md) | T-021 | [test-spec.md](test-spec.md) |
 
 ## Success Criteria
 
