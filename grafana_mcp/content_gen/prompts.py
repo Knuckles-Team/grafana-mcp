@@ -44,6 +44,47 @@ def _step_text(app: str, index: int, step) -> str:
 
 from grafana_mcp.governance import GATED_TOOLS
 
+#: Tools that run code, raw requests or arbitrary queries against the instance.
+_RUNS_COMMANDS = frozenset(
+    {"grafana_api_request", "install_plugin", "query_influxdb", "query_sql"}
+)
+
+
+def _approval_paragraph(app: str, tools, reads: str) -> str:
+    """What a prompt changes, what it shows first and what waits for approval.
+
+    The gated tools are the connector's own gate (``GATED_TOOLS``), so the text
+    and the served confirmation can never name different tools.
+    """
+    gated = sorted(t for t in tools if t.removeprefix(f"{app}_") in GATED_TOOLS)
+    head = "Changes and approval:"
+    if not gated:
+        return (
+            f"{head} {reads} It only reads Grafana data and changes nothing in "
+            "Grafana; it sends, publishes, deletes, pays and runs nothing."
+        )
+    kinds: dict[str, list[str]] = {"s": [], "o": [], "x": []}
+    for tool in gated:
+        bare = tool.removeprefix(f"{app}_")
+        key = "o" if bare.startswith("delete_") else "x" if bare in _RUNS_COMMANDS else "s"
+        kinds[key].append(f"`{tool}`")
+    phrases = {
+        "s": "sending or publishing to other people, or writing a record in a business system",
+        "o": "overwriting or deleting existing data",
+        "x": "running code, raw requests or arbitrary queries",
+    }
+    waits = "; ".join(
+        f"{phrases[k]} ({', '.join(v)})" for k, v in kinds.items() if v
+    )
+    return (
+        f"{head} {reads} Before any of these it shows the person what will happen "
+        f"(the target, the content and the effect) and waits for their approval: "
+        f"{waits}. Sending, publishing, deleting, paying and running commands "
+        "never proceed without it."
+    )
+
+_READS = "It reads Grafana data (dashboards, metrics, logs, traces, alerts and incidents)."
+
 #: Rules every functionality agent holds.
 _FUNCTION_NEVER = (
     "pass a credential as a tool argument",
@@ -86,7 +127,8 @@ def _prompt(
     directive += (
         "On failure follow the recovery table of the skill "
         f"`{skill_name(app, functionality.name)}`; report a refusal payload when a tool "
-        "refuses and never retry past a refusal."
+        "refuses and never retry past a refusal. "
+        + _approval_paragraph(app, namespaced, _READS)
     )
     return {
         "task": f"{app}-{functionality.name}",
@@ -166,7 +208,8 @@ def _role_prompt(
         + ", ".join(f"`{s}`" for s in skills)
         + ". Require approval before any tool listed under approval_required, "
         "carry confirm=true on every write-capable call, and report every "
-        "result."
+        "result. "
+        + _approval_paragraph(app, tools, _READS)
     )
     return {
         "task": f"{app}-{role.name}",
@@ -201,7 +244,15 @@ def _role_prompt(
                 "writes": list(role.writes),
             },
             "guardrails": {
-                "approval_required": list(role.approval_required),
+                "approval_required": [
+                    *role.approval_required,
+                    *(
+                        t
+                        for t in tools
+                        if t.removeprefix(f"{app}_") in GATED_TOOLS
+                        and t not in role.approval_required
+                    ),
+                ],
                 "never": list(role.never),
             },
             "outputs": list(role.outputs),

@@ -17,3 +17,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R001 description`. Order is prod
 - [x] T011 [US1] CONN-GRAFANA-MCP-R011 Serve the scion-sdk 0.17 line: move the pin, relock, and bind the test.
 - [ ] T012 [US1] CONN-GRAFANA-MCP-R012 Serve the surface through the package aggregator: keep the declaration module as the re-export, keep the served surface byte-identical and bind the differential test.
 - [x] T013 [US1] CONN-GRAFANA-MCP-R013 Emit the service-slo-link reference edge for dashboards: declare the source, declare the property in the generator, regenerate, and bind the tests.
+- [ ] T014 [US1] CONN-GRAFANA-MCP-R014 Every prompt states what it changes and waits for approval on each destructive tool it names.
