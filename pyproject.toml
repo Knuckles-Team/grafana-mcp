@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "grafana-mcp"
-version = "0.1.0"
+version = "0.1.1"
 description = "Grafana connector and MCP server; proxies the mcp-grafana upstream and serves the packaged Grafana skills, prompts and ontology"
 readme = "README.md"
 classifiers = [ "Development Status :: 4 - Beta", "License :: OSI Approved :: MIT License", "Environment :: Console", "Operating System :: POSIX :: Linux", "Programming Language :: Python :: 3",]
