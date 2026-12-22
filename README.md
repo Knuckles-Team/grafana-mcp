@@ -38,6 +38,10 @@ The upstream talks to a running Grafana instance (default
 `grafana_*` calls return the upstream's actionable error text while the
 server, the registry and the content keep serving.
 
+Use `grafana-mcp` for dashboards and everything else inside Grafana. Use
+`lgtm-mcp` to read alerts, metrics and log lines straight from Alertmanager,
+Prometheus and Loki, also when Grafana is down.
+
 ---
 
 ## Key Features
