@@ -27,7 +27,7 @@ The pack file `grafana_mcp/ontology/grafana.ttl` carries the app individual, thr
 | `app:GrafanaUseCase` | `core:Task` | An authored task walking an ordered set of upstream tools. |
 | `app:GrafanaDataLocation` | `core:Artifact` | Where one kind of Grafana data lives. |
 
-Domain classes from the authored source name one allowed parent each (`CreativeWork`, `Document`, `Artifact`): `Dashboard` → `CreativeWork`, `AlertRule` → `Artifact`, `Incident` → `Document`, `Datasource` → `Artifact`, `LogStream` → `Document`. Every address of the pack lies under the one ontology base `https://knuckles-team.github.io/ontology`.
+Domain classes from the authored source name one allowed parent each (`CreativeWork`, `Document`, `Artifact`): `Dashboard` → `CreativeWork`, `AlertRule` → `Artifact`, `Incident` → `Document`, `Datasource` → `Artifact`, `LogStream` → `Document`. The own addresses of the pack lie below `https://knuckles-team.github.io/ontology/connector/grafana`; the parents are classes of the core ontology.
 
 ## Secret-bearing fields
 

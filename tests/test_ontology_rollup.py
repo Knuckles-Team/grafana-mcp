@@ -14,7 +14,7 @@ from grafana_mcp.content_gen.ontology import render_ontology
 
 pytestmark = pytest.mark.spec("CONN-GRAFANA-MCP-R009")
 
-APP = Namespace("https://knuckles-team.github.io/ontology/grafana#")
+APP = Namespace("https://knuckles-team.github.io/ontology/connector/grafana#")
 
 
 @pytest.fixture
@@ -76,7 +76,7 @@ def test_ontology_carries_domain_classes_with_allowed_parents(graph: Graph) -> N
         ) in graph
 
 
-def test_every_own_address_lies_under_the_one_base(graph: Graph) -> None:
+def test_own_addresses_are_the_connectors_and_parents_are_core(graph: Graph) -> None:
     own = {str(s) for s in graph.subjects() if isinstance(s, URIRef)}
     parents = {
         str(o)
@@ -84,11 +84,11 @@ def test_every_own_address_lies_under_the_one_base(graph: Graph) -> None:
             None, URIRef("http://www.w3.org/2000/01/rdf-schema#subClassOf")
         )
     }
-    base = "https://knuckles-team.github.io/ontology/"
+    base = "https://knuckles-team.github.io/ontology"
     assert own
-    assert {address for address in own | parents if not address.startswith(base)} == (
-        set()
-    )
+    assert parents
+    assert {a for a in own if not a.startswith(f"{base}/connector/grafana")} == set()
+    assert {a for a in parents if not a.startswith(f"{base}/core#")} == set()
 
 
 def test_ontology_carries_use_cases_and_contracts(

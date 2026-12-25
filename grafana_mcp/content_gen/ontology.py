@@ -5,8 +5,9 @@ The single pack file holds the ``owl:Ontology`` node, the pack classes
 (``:GrafanaApp``, ``:GrafanaTool``, ``:GrafanaUseCase``) and the
 linking properties under the app namespace, the app individual, the
 domain classes and one ``:GrafanaUseCase`` individual per
-functionality. Every address lies under the one ontology base of the
-organization, and a domain class names its parent in the core ontology.
+functionality. The pack's own addresses lie below the connector part of the
+organization's ontology, and a domain class names its parent in the core
+ontology.
 """
 
 from __future__ import annotations
@@ -28,6 +29,8 @@ from grafana_mcp.content_gen.sources import (
 )
 
 _BASE = "https://knuckles-team.github.io/ontology"
+#: A connector declares its own classes below this address only.
+_CONNECTOR_BASE = f"{_BASE}/connector"
 #: The organization-base core namespace.
 _BASE_CORE_NS = f"{_BASE}/core#"
 #: The shared parents of the core ontology.
@@ -64,12 +67,12 @@ def _ontology_header(app: str, version: str) -> list[str]:
     """The prefixes, the pack classes, the properties and the app individual."""
     return [
         f"@prefix core: <{_BASE_CORE_NS}> .",
-        f"@prefix app: <{_BASE}/{app}#> .",
+        f"@prefix app: <{_CONNECTOR_BASE}/{app}#> .",
         "@prefix owl: <http://www.w3.org/2002/07/owl#> .",
         "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .",
         "@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .",
         "",
-        f"<{_BASE}/{app}> a owl:Ontology ;",
+        f"<{_CONNECTOR_BASE}/{app}> a owl:Ontology ;",
         f'    rdfs:label "{app}" ;',
         f'    rdfs:comment "{GENERATOR_NOTE}" .',
         "",
