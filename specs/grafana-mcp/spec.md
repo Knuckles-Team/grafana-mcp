@@ -26,6 +26,10 @@ Search: `git grep -n "upstream\|mcp-grafana\|stdio" -- specs` in this repository
 No other specification owns the Grafana upstream integration.
 This spec is the owning change for the capability.
 
+## Overlap check
+
+Considered: `lgtm-mcp`. It owns the alert manager with its silences, receivers and alert groups, and it also creates and lists dashboards and queries a data source. `grafana-mcp` serves the full first-party tool set of the dashboard server: folders, annotations, notebooks, on-call shifts, roles, data sources and their queries. The two overlap at dashboards, silences and data source queries. An agent uses `lgtm-mcp` for alerts and `grafana-mcp` for the dashboard server.
+
 ## User Scenarios & Testing
 
 ### User Story 1 - Operate Grafana through one door (Priority: P1)

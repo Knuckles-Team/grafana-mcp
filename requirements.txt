@@ -1,2 +1,1 @@
-scion-sdk[mcp]>=0.7.1,<0.8
-pyyaml>=6.0.2,<7
+scion-sdk[mcp]>=0.17.1,<0.18

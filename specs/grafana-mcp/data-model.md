@@ -22,12 +22,12 @@ The pack file `grafana_mcp/ontology/grafana.ttl` carries the app individual, thr
 
 | Class | Parent | Meaning |
 |---|---|---|
-| `app:GrafanaApp` | `:Application`, `core:Application` | One Grafana instance surface served as an upstream MCP server. |
-| `app:GrafanaTool` | `:Tool`, `core:Tool` | One tool exposed by the upstream on its MCP surface. |
-| `app:GrafanaUseCase` | `:Task`, `core:Task` | An authored task walking an ordered set of upstream tools. |
-| `app:GrafanaDataLocation` | `:Artifact`, `core:Artifact` | Where one kind of Grafana data lives. |
+| `app:GrafanaApp` | `core:Application` | One Grafana instance surface served as an upstream MCP server. |
+| `app:GrafanaTool` | `core:Tool` | One tool exposed by the upstream on its MCP surface. |
+| `app:GrafanaUseCase` | `core:Task` | An authored task walking an ordered set of upstream tools. |
+| `app:GrafanaDataLocation` | `core:Artifact` | Where one kind of Grafana data lives. |
 
-Domain classes from the authored source name one allowed parent each (`CreativeWork`, `Document`, `Artifact`): `Dashboard` → `CreativeWork`, `AlertRule` → `Artifact`, `Incident` → `Document`, `Datasource` → `Artifact`, `LogStream` → `Document`. The dual-namespace parent edges follow the renderer contract shared with the engine fleet.
+Domain classes from the authored source name one allowed parent each (`CreativeWork`, `Document`, `Artifact`): `Dashboard` → `CreativeWork`, `AlertRule` → `Artifact`, `Incident` → `Document`, `Datasource` → `Artifact`, `LogStream` → `Document`. Every address of the pack lies under the one ontology base `https://knuckles-team.github.io/ontology`.
 
 ## Secret-bearing fields
 

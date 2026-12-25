@@ -14,8 +14,7 @@ from grafana_mcp.content_gen.ontology import render_ontology
 
 pytestmark = pytest.mark.spec("CONN-GRAFANA-MCP-R009")
 
-KG = Namespace("http://knuckles.team/kg#")
-APP = Namespace("http://knuckles.team/kg/grafana#")
+APP = Namespace("https://knuckles-team.github.io/ontology/grafana#")
 
 
 @pytest.fixture
@@ -42,15 +41,12 @@ def test_ontology_carries_the_app_individual(graph: Graph) -> None:
 def test_ontology_carries_the_pack_classes(graph: Graph) -> None:
     for cls, parents in {
         APP.GrafanaApp: (
-            KG.Application,
             URIRef("https://knuckles-team.github.io/ontology/core#Application"),
         ),
         APP.GrafanaTool: (
-            KG.Tool,
             URIRef("https://knuckles-team.github.io/ontology/core#Tool"),
         ),
         APP.GrafanaUseCase: (
-            KG.Task,
             URIRef("https://knuckles-team.github.io/ontology/core#Task"),
         ),
     }.items():
@@ -72,17 +68,27 @@ def test_ontology_carries_domain_classes_with_allowed_parents(graph: Graph) -> N
         "LogStream": "Document",
     }.items():
         cls = APP[name]
-        assert (
-            cls,
-            URIRef("http://www.w3.org/2000/01/rdf-schema#subClassOf"),
-            KG[parent],
-        ) in graph
         core = URIRef(f"https://knuckles-team.github.io/ontology/core#{parent}")
         assert (
             cls,
             URIRef("http://www.w3.org/2000/01/rdf-schema#subClassOf"),
             core,
         ) in graph
+
+
+def test_every_own_address_lies_under_the_one_base(graph: Graph) -> None:
+    own = {str(s) for s in graph.subjects() if isinstance(s, URIRef)}
+    parents = {
+        str(o)
+        for o in graph.objects(
+            None, URIRef("http://www.w3.org/2000/01/rdf-schema#subClassOf")
+        )
+    }
+    base = "https://knuckles-team.github.io/ontology/"
+    assert own
+    assert {address for address in own | parents if not address.startswith(base)} == (
+        set()
+    )
 
 
 def test_ontology_carries_use_cases_and_contracts(
